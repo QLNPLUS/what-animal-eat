@@ -4,6 +4,7 @@ import java.util.function.Consumer;
 
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -35,6 +36,11 @@ public final class BreedingFoodHandler {
 
     private InteractionResult tryHandle(Entity target, Player player, ItemStack stack, Level level) {
         if (!(target instanceof Animal animal) || stack.isEmpty()) {
+            return null;
+        }
+
+        // Untamed animals must receive the interaction so their vanilla taming logic can run.
+        if (animal instanceof TamableAnimal tamable && !tamable.isTame()) {
             return null;
         }
 

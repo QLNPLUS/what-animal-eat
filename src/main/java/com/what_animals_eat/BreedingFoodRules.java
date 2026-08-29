@@ -207,6 +207,7 @@ public final class BreedingFoodRules {
             items.add(item);
         }
         items.sort(Comparator.comparing(item -> idOf(BuiltInRegistries.ITEM.getKey(item))));
+        Map<Set<Item>, List<ResourceLocation>> itemTags = discoverItemTags();
 
         List<String> result = new ArrayList<>();
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
@@ -228,7 +229,20 @@ public final class BreedingFoodRules {
                     }
                 }
                 if (!foods.isEmpty()) {
-                    result.add(entityId + "=" + String.join("|", foods));
+                    Set<Item> foodItems = new HashSet<>();
+                    for (String food : foods) {
+                        ResourceLocation itemId = ResourceLocation.tryParse(food);
+                        if (itemId != null) {
+                            Item item = BuiltInRegistries.ITEM.get(itemId);
+                            if (item != null) {
+                                foodItems.add(item);
+                            }
+                        }
+                    }
+                    ResourceLocation foodTag = findMatchingFoodTag(entityId, foodItems, itemTags);
+                    result.add(entityId + "=" + (foodTag == null
+                            ? String.join("|", foods)
+                            : "#" + foodTag));
                 }
             } catch (RuntimeException exception) {
                 LOGGER.debug("Unable to inspect breeding food for entity type {}", entityId, exception);
@@ -240,6 +254,35 @@ public final class BreedingFoodRules {
         }
         result.sort(String::compareTo);
         return List.copyOf(result);
+    }
+
+    private static Map<Set<Item>, List<ResourceLocation>> discoverItemTags() {
+        Map<Set<Item>, List<ResourceLocation>> tagsByItems = new HashMap<>();
+        BuiltInRegistries.ITEM.getTags().forEach(tagAndItems -> {
+            Set<Item> members = new HashSet<>();
+            tagAndItems.getSecond().forEach(holder -> members.add(holder.value()));
+            if (!members.isEmpty()) {
+                Set<Item> key = Set.copyOf(members);
+                tagsByItems.computeIfAbsent(key, ignored -> new ArrayList<>())
+                        .add(tagAndItems.getFirst().location());
+            }
+        });
+        return tagsByItems;
+    }
+
+    private static ResourceLocation findMatchingFoodTag(ResourceLocation entityId, Set<Item> foodItems,
+                                                        Map<Set<Item>, List<ResourceLocation>> tagsByItems) {
+        List<ResourceLocation> candidates = tagsByItems.get(foodItems);
+        if (candidates == null) {
+            return null;
+        }
+        return candidates.stream()
+                .sorted(Comparator
+                        .comparing((ResourceLocation tagId) -> !tagId.getPath().equals(entityId.getPath() + "_food"))
+                        .thenComparing(tagId -> !tagId.getNamespace().equals(entityId.getNamespace()))
+                        .thenComparing(ResourceLocation::toString))
+                .findFirst()
+                .orElse(null);
     }
 
     private static ParsedRules configRules() {
