@@ -259,6 +259,9 @@ public final class BreedingFoodRules {
     private static Map<Set<Item>, List<ResourceLocation>> discoverItemTags() {
         Map<Set<Item>, List<ResourceLocation>> tagsByItems = new HashMap<>();
         BuiltInRegistries.ITEM.getTags().forEach(tagAndItems -> {
+            if (!isLikelyFoodTag(tagAndItems.getFirst().location())) {
+                return;
+            }
             Set<Item> members = new HashSet<>();
             tagAndItems.getSecond().forEach(holder -> members.add(holder.value()));
             if (!members.isEmpty()) {
@@ -268,6 +271,11 @@ public final class BreedingFoodRules {
             }
         });
         return tagsByItems;
+    }
+
+    private static boolean isLikelyFoodTag(ResourceLocation tagId) {
+        String path = tagId.getPath();
+        return path.equals("flowers") || path.endsWith("_food") || path.endsWith("_tempt_items");
     }
 
     private static ResourceLocation findMatchingFoodTag(ResourceLocation entityId, Set<Item> foodItems,
