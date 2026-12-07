@@ -32,7 +32,7 @@ Each JSON key is an entity ID and its value is an array of item IDs. Use `#tag_i
 
 When either file does not exist, the first server start scans registered entities and their vanilla rules and writes the detected defaults. Defaults backed by an item tag are written as `#tag_id` instead of being expanded into individual item IDs. The old `what_animals_eat.json` and `what_animals_eat-common.toml` files are migrated to `what_animals_eat_food.json` when present. Existing JSON files are preserved and read as-is.
 
-On every server start, registered animals are scanned again. If a newly installed mod adds an animal with detected breeding or attractant items, its missing entity ID is appended to the corresponding JSON file with the detected defaults. Existing entity entries and their custom item lists are never overwritten.
+On every server start, vanilla animals are scanned again. If a newly installed update adds an animal with detected breeding or attractant items, its missing entity ID is appended to the corresponding JSON file with the detected defaults. Only `minecraft:` entities are detected automatically: instantiating every entity type registered by other mods is expensive and can fail while the server collects defaults, so animals added by other mods must be listed in the JSON file by hand. Existing entity entries and their custom item lists are never overwritten.
 
 Only entities extending Minecraft's `Animal` class are handled. Vanilla taming interactions for untamed tameable animals remain available. KubeJS is optional; this branch is compatible with KubeJS NeoForge 2101.7.2 or newer. With KubeJS installed, use `WhatAnimalsEatEvents.beforeAnimalFed` and `WhatAnimalsEatEvents.afterAnimalFed`.
 

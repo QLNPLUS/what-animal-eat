@@ -212,7 +212,7 @@ public final class BreedingFoodRules {
         List<String> result = new ArrayList<>();
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-            if (entityId == null) {
+            if (entityId == null || !isAutoScanTarget(entityId)) {
                 continue;
             }
             Entity created = null;
@@ -244,16 +244,35 @@ public final class BreedingFoodRules {
                             ? String.join("|", foods)
                             : "#" + foodTag));
                 }
-            } catch (RuntimeException exception) {
+            } catch (RuntimeException | LinkageError exception) {
                 LOGGER.debug("Unable to inspect breeding food for entity type {}", entityId, exception);
             } finally {
-                if (created != null) {
-                    created.discard();
-                }
+                discardQuietly(created, entityId);
             }
         }
         result.sort(String::compareTo);
         return List.copyOf(result);
+    }
+
+    /**
+     * Only vanilla entities are auto-discovered. Instantiating every entity type registered by other mods can be
+     * extremely expensive (Cobblemon registers one entity type per Pokemon) and some entities cannot be discarded
+     * safely before their data is initialised, which used to crash the server while the defaults were generated.
+     * Animals added by other mods can still be configured by hand in the JSON file.
+     */
+    private static boolean isAutoScanTarget(ResourceLocation entityId) {
+        return "minecraft".equals(entityId.getNamespace());
+    }
+
+    private static void discardQuietly(Entity entity, ResourceLocation entityId) {
+        if (entity == null) {
+            return;
+        }
+        try {
+            entity.discard();
+        } catch (RuntimeException | LinkageError exception) {
+            LOGGER.debug("Unable to discard the temporary entity created for {}", entityId, exception);
+        }
     }
 
     private static Map<Set<Item>, List<ResourceLocation>> discoverItemTags() {

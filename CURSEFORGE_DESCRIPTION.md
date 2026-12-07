@@ -15,7 +15,7 @@ What Animals Eat lets modpack authors customize animal breeding foods and player
 - Support multiple items for one animal.
 - Support item IDs, item tags, and KubeJS item stacks.
 - Automatically generate default configurations on server startup.
-- Automatically append newly registered animal entities to existing JSON files.
+- Automatically append newly registered vanilla animal entities to existing JSON files.
 - Preserve existing entity entries and custom item lists.
 - Apply configuration changes with `/reload`.
 - Modify rules immediately through KubeJS.
@@ -60,7 +60,7 @@ Run `/reload` after editing either JSON file to apply the changes without restar
 
 When the server starts, the mod scans registered animal entities and detects their default breeding foods and attractants.
 
-If a newly installed mod adds an animal with detectable default rules, its entity ID is automatically appended to the appropriate JSON file with the detected defaults. Existing entity entries and custom item lists are never overwritten.
+If a newly installed update adds a vanilla animal with detectable default rules, its entity ID is automatically appended to the appropriate JSON file with the detected defaults. Existing entity entries and custom item lists are never overwritten. Only `minecraft:` entities are detected automatically; animals added by other mods must be listed in the JSON files by hand.
 
 The old `what_animals_eat.json` and `what_animals_eat-common.toml` files are migrated to `what_animals_eat_food.json` when possible.
 
