@@ -33,7 +33,9 @@ jobs:
           java-version: '21'
 
       - name: Build the mod jar
-        run: ./gradlew --no-daemon jar
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon jar
 
       - name: Read the mod version
         id: mod
