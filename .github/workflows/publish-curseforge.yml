@@ -59,7 +59,7 @@ jobs:
         uses: Kir-Antipov/mc-publish@v3
         with:
           curseforge-id: 1671455
-          curseforge-token: ${{ secrets.CF_API_TOKEN }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           files: build/libs/*-neoforge-1.21.1.jar
           name: What Animals Eat ${{ steps.mod.outputs.version }}
           version: ${{ steps.mod.outputs.version }}
